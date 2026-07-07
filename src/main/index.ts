@@ -34,7 +34,7 @@ function createWindow(): void {
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    if (details.url.includes('game.daum.net')) {
+    if (details.url.includes('kakaogames.com')) {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
@@ -52,17 +52,17 @@ function createWindow(): void {
   })
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
-    if (url.startsWith('daumgamestarter://')) {
+    if (url.startsWith('kakaogamesstarter://')) {
       // Origin Event Cancel
       event.preventDefault()
 
-      poeLaunch(mainWindow, url)
+      void poeLaunch(mainWindow, url)
     }
   })
 
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
-  mainWindow.loadURL('https://poe.game.daum.net')
+  mainWindow.loadURL('https://poe.kakaogames.com')
 }
 
 // This method will be called when Electron has finished
