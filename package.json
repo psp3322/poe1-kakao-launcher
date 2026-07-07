@@ -1,6 +1,6 @@
 {
   "name": "poe-kakao-launcher",
-  "version": "v0.1.0",
+  "version": "v0.1.13",
   "description": "Path of Exile Kakao Launcher",
   "main": "./out/main/index.js",
   "author": "Sanghyeon Lee",
@@ -40,5 +40,9 @@
     "prettier": "^3.3.2",
     "typescript": "^5.5.2",
     "vite": "^5.3.1"
+  },
+  "allowScripts": {
+    "electron@31.7.6": true,
+    "esbuild@0.21.5": true
   }
 }

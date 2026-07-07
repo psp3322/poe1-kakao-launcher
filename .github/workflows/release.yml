@@ -1,4 +1,4 @@
-name: Build/release PoE2 Kakao Launcher
+name: Build/release POE1 Kakao Launcher
 
 on:
   push:
@@ -7,34 +7,22 @@ on:
 
 jobs:
   release:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [windows-latest]
+    runs-on: windows-latest
 
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Install Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
+          cache: 'yarn'
 
       - name: Install Dependencies
         run: yarn install
 
-      - name: build-linux
-        if: matrix.os == 'ubuntu-latest'
-        run: yarn run build:linux
-
-      - name: build-mac
-        if: matrix.os == 'macos-latest'
-        run: yarn run build:mac
-
-      - name: build-win
-        if: matrix.os == 'windows-latest'
-        run: yarn run build:win
+      - name: Build and release for Windows
+        run: yarn electron-builder --win --publish always
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
