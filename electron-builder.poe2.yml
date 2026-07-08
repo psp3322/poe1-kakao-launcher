@@ -1,0 +1,34 @@
+# POE2 빌드 설정. POE_GAME=poe2 로 빌드된 out/ 을 poe2-kakao-launcher 로 패키징한다.
+appId: com.drsasimi.poe2launcher
+productName: poe2-kakao-launcher
+
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintignore,.eslintrc.js,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+asarUnpack:
+  - resources/**
+
+win:
+  executableName: poe2-kakao-launcher
+
+nsis:
+  artifactName: poe2-kakao-launcher-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+  include: build/installer.poe2.nsh
+
+npmRebuild: false
+
+# POE2 빌드는 latest.yml 충돌(POE1 빌드와 같은 릴리즈 공유) 때문에
+# electron-builder publish 를 쓰지 않는다. 워크플로우에서 gh 로 업로드.
+publish: null
+
+electronDownload:
+  mirror: https://npmmirror.com/mirrors/electron/

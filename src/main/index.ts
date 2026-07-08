@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { GAME } from './gameconfig'
 import { poeLaunch } from './poelaunch'
 import electronUpdater, { type AppUpdater } from 'electron-updater'
 
@@ -30,7 +31,11 @@ function createWindow(): void {
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
-    getAutoUpdater().checkForUpdates()
+    // 이 레포 릴리즈의 latest.yml 은 POE1 빌드 기준이라 POE2 빌드가 참조하면
+    // 엉뚱한 설치파일을 받게 되므로 POE1 빌드에서만 자동 업데이트를 켠다
+    if (GAME.autoUpdate) {
+      getAutoUpdater().checkForUpdates()
+    }
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -52,7 +57,7 @@ function createWindow(): void {
   })
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
-    if (url.startsWith('kakaogamesstarter://')) {
+    if (GAME.schemePrefixes.some((prefix) => url.startsWith(prefix))) {
       // Origin Event Cancel
       event.preventDefault()
 
@@ -62,7 +67,7 @@ function createWindow(): void {
 
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
-  mainWindow.loadURL('https://poe.kakaogames.com')
+  mainWindow.loadURL(GAME.startUrl)
 }
 
 // This method will be called when Electron has finished

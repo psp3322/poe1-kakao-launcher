@@ -1,4 +1,4 @@
-name: Build/release POE1 Kakao Launcher
+name: Build/release POE Kakao Launchers
 
 on:
   push:
@@ -8,6 +8,9 @@ on:
 jobs:
   release:
     runs-on: windows-latest
+
+    permissions:
+      contents: write
 
     steps:
       - name: Check out Git repository
@@ -22,10 +25,45 @@ jobs:
       - name: Install Dependencies
         run: yarn install
 
-      - name: Build TypeScript
-        run: yarn build
+      # electron-builder가 draft 릴리즈를 만들면 이후 gh 업로드가 꼬이므로
+      # 태그 기준 릴리즈를 미리 published 상태로 만들어 둔다
+      - name: Pre-create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+              --notes "POE1/POE2 카카오 스팀덱 런처. 설치 방법은 README 참고."
+          fi
 
-      - name: Package and release for Windows
+      - name: Build TypeScript (POE1)
+        run: yarn build
+        env:
+          POE_GAME: poe1
+
+      - name: Package and release POE1 for Windows
         run: yarn electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build TypeScript (POE2)
+        run: yarn build
+        env:
+          POE_GAME: poe2
+
+      - name: Package POE2 for Windows
+        run: yarn electron-builder --win --config electron-builder.poe2.yml --publish never
+
+      # POE2는 latest.yml 충돌(같은 릴리즈를 POE1과 공유) 때문에
+      # electron-builder publish 대신 설치파일만 릴리즈에 올린다
+      - name: Upload POE2 installer to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY" --clobber \
+            dist/poe2-kakao-launcher-*-setup.exe
